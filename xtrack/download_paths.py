@@ -19,8 +19,8 @@ FILENAME_FORMAT = (
 )
 
 # Keep author/blogger subfolders under dest (gallery-dl default: twitter/<user>).
-# Passed explicitly so upgrades / global configs cannot flatten downloads.
-DIRECTORY_FORMAT = "{category}/{user[name]}"
+# Must be a JSON-like list for gallery-dl -o; a plain "{a}/{b}" string breaks formatting.
+DIRECTORY_FORMAT = '["{category}","{user[name]}"]'
 
 
 def download_archive_path(dest_folder: str) -> str:
