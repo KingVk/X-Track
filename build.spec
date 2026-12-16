@@ -1,13 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for X-Track 1.0.10 (onedir + gallery-dl + watermark tool)."""
+"""PyInstaller spec for X-Track 1.0.11 (onedir + gallery-dl + watermark tool)."""
 
 import os
 from PyInstaller.utils.hooks import collect_all
 
 block_cipher = None
-VERSION = "1.0.10"
+VERSION = "1.0.11"
 
 gdl_datas, gdl_binaries, gdl_hiddenimports = collect_all("gallery_dl")
+cffi_datas, cffi_binaries, cffi_hiddenimports = collect_all("curl_cffi")
 
 resource_datas = [
     ("resources/default_watermark.png", "resources"),
@@ -15,7 +16,8 @@ resource_datas = [
     # ffmpeg is NOT bundled 鈥?resolved from PATH / ~/.xtrack/bin / in-app download
 ]
 
-shared_datas = resource_datas + gdl_datas
+shared_datas = resource_datas + gdl_datas + cffi_datas
+shared_binaries = list(gdl_binaries) + list(cffi_binaries)
 
 xtrack_core = [
     "xtrack",
@@ -27,6 +29,7 @@ xtrack_core = [
     "xtrack.styles",
     "xtrack.paths",
     "xtrack.procutil",
+    "xtrack.chrome_tls",
 ]
 
 shared_hidden = [
@@ -47,8 +50,10 @@ shared_hidden = [
     "xtrack.optional_date",
     "xtrack.url_utils",
     "xtrack.updater",
+    "xtrack.chrome_tls",
     "gallery_dl",
-] + list(gdl_hiddenimports)
+    "curl_cffi",
+] + list(gdl_hiddenimports) + list(cffi_hiddenimports)
 
 wm_hidden = [
     "PyQt6",
@@ -64,7 +69,7 @@ wm_hidden = [
 gui = Analysis(
     ["main.py"],
     pathex=["."],
-    binaries=list(gdl_binaries),
+    binaries=list(shared_binaries),
     datas=list(shared_datas),
     hiddenimports=list(shared_hidden),
     hookspath=[],
@@ -81,9 +86,11 @@ gui = Analysis(
 cli = Analysis(
     ["gallery_dl_cli.py"],
     pathex=["."],
-    binaries=list(gdl_binaries),
-    datas=list(gdl_datas),
-    hiddenimports=["gallery_dl"] + list(gdl_hiddenimports),
+    binaries=list(shared_binaries),
+    datas=list(gdl_datas) + list(cffi_datas),
+    hiddenimports=["gallery_dl", "curl_cffi", "xtrack.chrome_tls"]
+    + list(gdl_hiddenimports)
+    + list(cffi_hiddenimports),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
