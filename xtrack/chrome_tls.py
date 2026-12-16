@@ -46,10 +46,24 @@ class _RawBody:
         pass
 
 
-def _adapt_response(resp: Any) -> Any:
-    # gallery-dl downloader expects response.raw like urllib3 HTTPResponse
-    data = resp.content if resp.content is not None else b""
+def _to_requests_response(curl_resp: Any, requests_mod: Any) -> Any:
+    """Convert curl_cffi response into a buffered requests.Response."""
+    data = curl_resp.content if curl_resp.content is not None else b""
+    resp = requests_mod.Response()
+    resp.status_code = int(getattr(curl_resp, "status_code", 0) or 0)
+    resp.url = str(getattr(curl_resp, "url", "") or "")
+    resp.encoding = getattr(curl_resp, "encoding", None)
+    reason = getattr(curl_resp, "reason", None)
+    resp.reason = reason if reason is not None else ""
+    try:
+        resp.headers = requests_mod.structures.CaseInsensitiveDict(
+            dict(getattr(curl_resp, "headers", {}) or {})
+        )
+    except Exception:
+        resp.headers = requests_mod.structures.CaseInsensitiveDict()
+    resp._content = data
     resp.raw = _RawBody(data)
+    resp._content_consumed = True
     return resp
 
 
@@ -100,12 +114,12 @@ def apply_chrome_tls_patch() -> bool:
             json_body = kwargs.pop("json", None)
             params = kwargs.pop("params", None)
             kwargs.pop("cookies", None)
-            # Always buffer; gallery-dl's downloader needs .raw after full read path
+            # Always buffer into a real requests.Response (gallery-dl expects .raw / iter_content)
             kwargs.pop("stream", None)
             for key in ("hooks", "cert", "verify", "auth", "files"):
                 kwargs.pop(key, None)
 
-            resp = self._curl.request(
+            curl_resp = self._curl.request(
                 method,
                 url,
                 headers=headers,
@@ -117,7 +131,7 @@ def apply_chrome_tls_patch() -> bool:
                 params=params,
                 impersonate="chrome",
             )
-            return _adapt_response(resp)
+            return _to_requests_response(curl_resp, requests)
 
     requests.Session = ChromeSession  # type: ignore[misc, assignment]
     _PATCHED = True
