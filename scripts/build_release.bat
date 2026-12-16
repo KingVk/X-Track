@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0.."
 
-set VERSION=1.0.8
+set VERSION=1.0.9
 set OUTDIR=release
 set NAME=X-Track-%VERSION%-windows
 
@@ -22,8 +22,8 @@ if errorlevel 1 (
   )
 )
 
-echo [INFO] Ensuring gallery-dl ^>= 1.32.21...
-python -m pip install -U "gallery-dl>=1.32.21"
+echo [INFO] Ensuring gallery-dl ^>= 1.32.22...
+python -m pip install -U "gallery-dl>=1.32.22"
 if errorlevel 1 (
   echo [ERROR] Failed to install/upgrade gallery-dl
   exit /b 1

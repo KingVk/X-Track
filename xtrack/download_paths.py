@@ -18,6 +18,10 @@ FILENAME_FORMAT = (
     "\fF {date:%Y-%m-%d}_{str(content or tweet_id or id or 'media')[:50]}_{num-1}.{extension}"
 )
 
+# Keep author/blogger subfolders under dest (gallery-dl default: twitter/<user>).
+# Passed explicitly so upgrades / global configs cannot flatten downloads.
+DIRECTORY_FORMAT = "{category}/{user[name]}"
+
 
 def download_archive_path(dest_folder: str) -> str:
     """Prefer the new archive name; reuse legacy file if present so resumes keep working."""

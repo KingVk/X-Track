@@ -29,7 +29,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         ),
         "twitter_ondemand_failed_tip": (
             "Hint: X transaction-key error (ondemand.s … 404) — usually an outdated gallery-dl. "
-            "Update X-Track (or pip install -U \"gallery-dl>=1.32.21\"), refresh cookies, then retry."
+            "Update X-Track (or pip install -U \"gallery-dl>=1.32.22\"), refresh cookies, then retry."
         ),
         "select_cookies": "Select Cookie File",
         "ffmpeg_path": "ffmpeg Path:",
@@ -403,7 +403,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         ),
         "twitter_ondemand_failed_tip": (
             "提示：X 交易密钥错误（ondemand.s … 404）——多半是 gallery-dl 版本过旧。"
-            "请更新 X-Track（或 pip install -U \"gallery-dl>=1.32.21\"），刷新 cookies 后再试。"
+            "请更新 X-Track（或 pip install -U \"gallery-dl>=1.32.22\"），刷新 cookies 后再试。"
         ),
         "select_cookies": "选择 Cookie 文件",
         "ffmpeg_path": "ffmpeg 路径:",

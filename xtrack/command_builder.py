@@ -4,7 +4,7 @@ import subprocess
 import sys
 from typing import Callable, List, Optional, Tuple
 
-from .download_paths import FILENAME_FORMAT, download_archive_path
+from .download_paths import DIRECTORY_FORMAT, FILENAME_FORMAT, download_archive_path
 from .paths import is_frozen, project_root
 from .procutil import no_window_kwargs
 
@@ -41,6 +41,8 @@ class CommandBuilder:
 
         cmd.extend(["-f", FILENAME_FORMAT])
         cmd.append("--windows-filenames")
+        # Pin directory layout: <dest>/twitter/<screen_name>/...
+        cmd.extend(["-o", f"directory={DIRECTORY_FORMAT}"])
 
         cookies_file = getattr(config, "cookies_file", "") or ""
         if cookies_file and os.path.isfile(cookies_file):
