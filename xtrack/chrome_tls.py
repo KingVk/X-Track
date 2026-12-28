@@ -17,14 +17,25 @@ log = logging.getLogger("xtrack.chrome_tls")
 
 _PATCHED = False
 
+# curl_cffi already returns a decoded body. Leaving these headers on a buffered
+# requests.Response makes gallery-dl / urllib3 treat the payload as still encoded.
+_DROP_HEADERS = {"content-encoding", "transfer-encoding", "content-length"}
+
 
 class _RawBody:
-    """Minimal urllib3-like raw body for gallery-dl's HTTP downloader."""
+    """Minimal urllib3-like raw body for gallery-dl's HTTP downloader.
+
+    gallery-dl reads a 16-byte signature with one ``iter_content()`` call, then
+    writes the rest from another ``iter_content()`` generator. Both must share
+    this stream position. Marking the response as already consumed makes
+    requests rewind to the start and duplicate those 16 bytes, which breaks
+    PNG/JPEG/MP4 files.
+    """
 
     def __init__(self, data: bytes):
         self._buf = io.BytesIO(data)
         self.chunked = False
-        self.decode_content = True
+        self.decode_content = False
         self.version = 11
 
     def read(self, amt: Optional[int] = None) -> bytes:
@@ -32,9 +43,10 @@ class _RawBody:
             return self._buf.read()
         return self._buf.read(amt)
 
-    def stream(self, amt: int = 65536, decode_content: Any = None):
+    def stream(self, amt: Optional[int] = 65536, decode_content: Any = None):
+        size = 65536 if not amt else amt
         while True:
-            chunk = self._buf.read(amt)
+            chunk = self._buf.read(size)
             if not chunk:
                 break
             yield chunk
@@ -46,6 +58,20 @@ class _RawBody:
         pass
 
 
+def _sanitize_headers(headers: Any, body_len: int, requests_mod: Any) -> Any:
+    cleaned = {}
+    try:
+        items = dict(headers or {})
+    except Exception:
+        items = {}
+    for key, value in items.items():
+        if str(key).lower() in _DROP_HEADERS:
+            continue
+        cleaned[key] = value
+    cleaned["Content-Length"] = str(body_len)
+    return requests_mod.structures.CaseInsensitiveDict(cleaned)
+
+
 def _to_requests_response(curl_resp: Any, requests_mod: Any) -> Any:
     """Convert curl_cffi response into a buffered requests.Response."""
     data = curl_resp.content if curl_resp.content is not None else b""
@@ -55,15 +81,13 @@ def _to_requests_response(curl_resp: Any, requests_mod: Any) -> Any:
     resp.encoding = getattr(curl_resp, "encoding", None)
     reason = getattr(curl_resp, "reason", None)
     resp.reason = reason if reason is not None else ""
-    try:
-        resp.headers = requests_mod.structures.CaseInsensitiveDict(
-            dict(getattr(curl_resp, "headers", {}) or {})
-        )
-    except Exception:
-        resp.headers = requests_mod.structures.CaseInsensitiveDict()
-    resp._content = data
+    resp.headers = _sanitize_headers(
+        getattr(curl_resp, "headers", {}) or {}, len(data), requests_mod
+    )
+    # Leave the body unread so iter_content() consumes raw sequentially.
+    resp._content = False
+    resp._content_consumed = False
     resp.raw = _RawBody(data)
-    resp._content_consumed = True
     return resp
 
 
