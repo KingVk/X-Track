@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0.."
 
-set VERSION=1.0.11
+set VERSION=1.0.12
 set OUTDIR=release
 set NAME=X-Track-%VERSION%-windows
 
@@ -22,8 +22,8 @@ if errorlevel 1 (
   )
 )
 
-echo [INFO] Ensuring gallery-dl ^>= 1.32.22 and curl_cffi...
-python -m pip install -U "gallery-dl>=1.32.22" "curl_cffi>=0.7.0"
+echo [INFO] Ensuring gallery-dl ^>= 1.32.23 and curl_cffi...
+python -m pip install -U "gallery-dl>=1.32.23" "curl_cffi>=0.7.0"
 if errorlevel 1 (
   echo [ERROR] Failed to install/upgrade gallery-dl / curl_cffi
   exit /b 1

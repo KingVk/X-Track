@@ -25,12 +25,57 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
             "Click Open for the setup guide, then select the exported cookies.txt and try again."
         ),
         "cookies_auth_failed_tip": (
-            "Hint: AuthRequired — refresh/export a new x.com cookies.txt (must include auth_token) and select it in Settings."
+            "Hint: X login cookies failed (AuthRequired / Could not authenticate you). "
+            "Sign in to x.com again in the browser, export a new cookies.txt that includes auth_token and ct0, "
+            "select it in Settings, then retry."
         ),
         "twitter_ondemand_failed_tip": (
-            "Hint: X transaction-key error (ondemand.s … 404) — usually an outdated gallery-dl. "
-            "Update X-Track (or pip install -U \"gallery-dl>=1.32.22\"), refresh cookies, then retry."
+            "Hint: X transaction-key init failed (ondemand.s … 404). "
+            "Use the gallery-dl.exe next to X-Track.exe, update to the latest X-Track, refresh cookies, then retry. "
+            "If the browser can open x.com but the app cannot, send the full log."
         ),
+        "ssl_tls_failed_tip": (
+            "Hint: HTTPS to x.com was reset (SSL EOF). "
+            "Confirm the browser can open x.com with the same proxy/Clash, keep gallery-dl.exe next to X-Track.exe, then retry. "
+            "If it still fails, send the full log."
+        ),
+        "ssl_unbundled_gdl_tip": (
+            "Hint: HTTPS to x.com failed, and this run did not use the bundled gallery-dl.exe. "
+            "Keep the whole X-Track folder together (X-Track.exe + gallery-dl.exe + _internal) and retry. "
+            "Do not replace it with a system/PATH gallery-dl."
+        ),
+        "user_not_found_tip": (
+            "Hint: gallery-dl reported the user was not found. Check the URL and username. "
+            "Open the same profile in the browser with this account and confirm it is visible."
+        ),
+        "user_not_found_after_network_tip": (
+            "Hint: gallery-dl then reported the user was not found. "
+            "This is often a follow-on of the SSL or cookie error above — fix that first, then retry."
+        ),
+        "rate_limit_failed_tip": (
+            "Hint: X rate-limited this account (HTTP 429). "
+            "Increase Sleep Request / Sleep 429, wait a few minutes, then retry. Avoid many parallel URLs on the same cookies."
+        ),
+        "directory_format_failed_tip": (
+            "Hint: download folder format failed (DirectoryFormatError). Update to the latest X-Track and retry."
+        ),
+        "forbidden_failed_tip": (
+            "Hint: X returned 403 Forbidden. Refresh cookies, confirm the account is not locked, and retry later. "
+            "A proxy/VPN change can also trigger this."
+        ),
+        "content_unavailable_tip": (
+            "Hint: the tweet or timeline is unavailable (deleted, protected, or blocked). "
+            "Open the same URL in the browser with this account and confirm it is visible."
+        ),
+        "watermark_failed_tip": (
+            "Hint: watermark failed. Check that ffmpeg is installed (Check Dependencies), "
+            "the media file finished downloading, and the destination disk has free space."
+        ),
+        "download_failed_generic_tip": (
+            "Hint: download failed. Copy the log above (Command line + gallery-dl errors) when asking for help. "
+            "Confirm the app version, cookies, and that gallery-dl.exe sits next to X-Track.exe."
+        ),
+        "downloader_path": "Downloader: {path}",
         "select_cookies": "Select Cookie File",
         "ffmpeg_path": "ffmpeg Path:",
         "ffmpeg_path_placeholder": "Auto-detect (or pick ffmpeg.exe / its bin folder)",
@@ -399,12 +444,49 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
             "点「打开」查看配置指引，选好 cookies.txt 后再开始下载。"
         ),
         "cookies_auth_failed_tip": (
-            "提示：AuthRequired — 请重新导出/刷新 x.com 的 cookies.txt（需含 auth_token），并在设置里选中该文件。"
+            "提示：X 登录 cookies 失效（AuthRequired / Could not authenticate you）。"
+            "请用浏览器重新登录 x.com，重新导出含 auth_token 和 ct0 的 cookies.txt，在设置里选中后再试。"
         ),
         "twitter_ondemand_failed_tip": (
-            "提示：X 交易密钥错误（ondemand.s … 404）——多半是 gallery-dl 版本过旧。"
-            "请更新 X-Track（或 pip install -U \"gallery-dl>=1.32.22\"），刷新 cookies 后再试。"
+            "提示：X 交易密钥初始化失败（ondemand.s … 404）。"
+            "请确认使用与 X-Track.exe 同目录的 gallery-dl.exe，更新到最新 X-Track，刷新 cookies 后再试。"
+            "若浏览器能打开 x.com 但工具不行，请把完整日志发来。"
         ),
+        "ssl_tls_failed_tip": (
+            "提示：访问 x.com 的 HTTPS 被重置（SSL EOF）。"
+            "请确认同一代理/Clash 下浏览器能打开 x.com，并保持 gallery-dl.exe 与 X-Track.exe 在同一目录后再试。"
+            "若仍失败，请把完整日志发来。"
+        ),
+        "ssl_unbundled_gdl_tip": (
+            "提示：访问 x.com 失败，且这次没有用到自带的 gallery-dl.exe。"
+            "请保持整个 X-Track 文件夹完整（X-Track.exe + gallery-dl.exe + _internal）后再试，不要改用系统 PATH 里的 gallery-dl。"
+        ),
+        "user_not_found_tip": (
+            "提示：gallery-dl 报用户不存在。请检查 URL 和用户名，并用当前账号在浏览器打开同一主页，确认能看到内容。"
+        ),
+        "user_not_found_after_network_tip": (
+            "提示：随后又报了用户不存在。这通常是上面的 SSL 或 cookies 错误连带出来的，请先处理那一项再重试。"
+        ),
+        "rate_limit_failed_tip": (
+            "提示：X 对该账号限流了（HTTP 429）。请加大请求间隔 / 429 等待，过几分钟再试；同一份 cookies 不要并行太多 URL。"
+        ),
+        "directory_format_failed_tip": (
+            "提示：下载目录格式失败（DirectoryFormatError）。请更新到最新 X-Track 后再试。"
+        ),
+        "forbidden_failed_tip": (
+            "提示：X 返回 403 Forbidden。请刷新 cookies，确认账号未被锁定，稍后再试。更换代理/VPN 也可能触发。"
+        ),
+        "content_unavailable_tip": (
+            "提示：该推文或时间线不可用（已删除、受保护或被屏蔽）。请用当前账号在浏览器打开同一 URL，确认能看到内容。"
+        ),
+        "watermark_failed_tip": (
+            "提示：加水印失败。请检查 ffmpeg 是否已安装（检查依赖）、媒体是否已完整下载，以及目标磁盘是否还有空间。"
+        ),
+        "download_failed_generic_tip": (
+            "提示：下载失败。求助时请复制上方完整日志（含命令行和 gallery-dl 报错）。"
+            "并确认软件版本、cookies，以及 gallery-dl.exe 与 X-Track.exe 在同一目录。"
+        ),
+        "downloader_path": "下载器: {path}",
         "select_cookies": "选择 Cookie 文件",
         "ffmpeg_path": "ffmpeg 路径:",
         "ffmpeg_path_placeholder": "自动检测（或选择 ffmpeg.exe / 其所在目录）",

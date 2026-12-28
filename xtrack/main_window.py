@@ -50,13 +50,27 @@ from .watermark_pipeline import DestMediaWatcher, InlineWatermarkPipeline
 from .installer import DependencyInstaller, check_all_dependencies
 from .cookies import cookies_look_like_x, cookies_status
 from .download_paths import download_archive_path
+from .error_hints import DownloadHintTracker
 from .manifest import update_manifest
 from .optional_date import OptionalDateBox
 from .url_utils import count_media_for_url
 from .i18n import get_i18n, set_language, t
 from . import __version__
 from . import updater as app_updater
-from .paths import resource_dir
+from .paths import project_root, resource_dir
+
+
+def _uses_bundled_gallery_dl(cmd: List[str]) -> bool:
+    """True when this job is running the gallery-dl.exe shipped next to the app."""
+    if not cmd:
+        return False
+    companion = os.path.join(project_root(), "gallery-dl.exe")
+    try:
+        return os.path.isfile(companion) and os.path.normcase(
+            os.path.abspath(cmd[0])
+        ) == os.path.normcase(os.path.abspath(companion))
+    except OSError:
+        return False
 
 
 class SignalBridge(QObject):
@@ -1568,10 +1582,23 @@ class MainWindow(QMainWindow):
                     pass
 
         self.wm_pipeline.reset()
+        self._wm_fail_hint_shown = False
+
+        def _wm_log(message: str) -> None:
+            self.signals.log_signal.emit(f"[{self._timestamp()}] {message}")
+            if (
+                not self._wm_fail_hint_shown
+                and "watermark error" in (message or "").lower()
+            ):
+                self._wm_fail_hint_shown = True
+                self.signals.log_signal.emit(
+                    f"[{self._timestamp()}] {t('watermark_failed_tip')}"
+                )
+
         self.wm_pipeline.configure(
             enabled=bool(wm.enabled),
             settings=settings,
-            on_log=lambda m: self.signals.log_signal.emit(f"[{self._timestamp()}] {m}"),
+            on_log=_wm_log,
             suspend=self.executor.suspend_all,
             resume=self._safe_resume_downloads,
             wait_if_paused=self._wait_while_paused,
@@ -1731,24 +1758,20 @@ class MainWindow(QMainWindow):
                     f"[{self._timestamp()}] {t('download_archive', path=download_archive_path(dest))}"
                 )
             self.signals.log_signal.emit(f"[{self._timestamp()}] {t('command', cmd=' '.join(cmd))}")
+            if cmd:
+                self.signals.log_signal.emit(
+                    f"[{self._timestamp()}] {t('downloader_path', path=cmd[0])}"
+                )
 
-            auth_hint = {"hit": False}
-            ondemand_hint = {"hit": False}
+            hints = DownloadHintTracker()
+            used_bundled = _uses_bundled_gallery_dl(cmd)
 
             def on_output(line):
                 self._wait_while_paused()
                 if not self.is_running:
                     return
                 self.signals.log_signal.emit(line)
-                low = (line or "").lower()
-                if "authrequired" in low or "authenticated cookies needed" in low:
-                    auth_hint["hit"] = True
-                if (
-                    "ondemand.s" in low
-                    or "failed to extract 'ondemand" in low
-                    or "failed to extract \"ondemand" in low
-                ):
-                    ondemand_hint["hit"] = True
+                hints.feed(line)
                 try:
                     self.wm_pipeline.handle_output_line(line)
                 except Exception as e:
@@ -1784,13 +1807,9 @@ class MainWindow(QMainWindow):
                     self.signals.log_signal.emit(
                         f"[{self._timestamp()}] {t('failed_msg', code=code, url=_url)}"
                     )
-                    if auth_hint["hit"]:
+                    for key in hints.hint_keys(used_bundled_gallery_dl=used_bundled):
                         self.signals.log_signal.emit(
-                            f"[{self._timestamp()}] {t('cookies_auth_failed_tip')}"
-                        )
-                    if ondemand_hint["hit"]:
-                        self.signals.log_signal.emit(
-                            f"[{self._timestamp()}] {t('twitter_ondemand_failed_tip')}"
+                            f"[{self._timestamp()}] {t(key)}"
                         )
                     try:
                         update_manifest(dest, source_url=_url, status=status)

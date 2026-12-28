@@ -1,11 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for X-Track 1.0.11 (onedir + gallery-dl + watermark tool)."""
+"""PyInstaller spec for X-Track 1.0.12 (onedir + gallery-dl + watermark tool)."""
 
 import os
 from PyInstaller.utils.hooks import collect_all
 
 block_cipher = None
-VERSION = "1.0.11"
+VERSION = "1.0.12"
 
 gdl_datas, gdl_binaries, gdl_hiddenimports = collect_all("gallery_dl")
 cffi_datas, cffi_binaries, cffi_hiddenimports = collect_all("curl_cffi")
@@ -51,6 +51,7 @@ shared_hidden = [
     "xtrack.url_utils",
     "xtrack.updater",
     "xtrack.chrome_tls",
+    "xtrack.error_hints",
     "gallery_dl",
     "curl_cffi",
 ] + list(gdl_hiddenimports) + list(cffi_hiddenimports)
